@@ -1,0 +1,9 @@
+{
+  "name": "Bolluca ColdTrack",
+  "short_name": "ColdTrack",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#091a27",
+  "theme_color": "#102b3f",
+  "lang": "tr"
+}
