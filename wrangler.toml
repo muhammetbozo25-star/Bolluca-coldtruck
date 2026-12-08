@@ -1,4 +1,5 @@
-name = "bolluca-coldtruck"
+
+name = "bolluca-coldtrack"
 main = "worker.js"
 compatibility_date = "2026-12-08"
 
@@ -9,5 +10,6 @@ run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "bolluca-coldtruck"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_name = "bolluca-coldtrack"
+database_id = "GERCEK_DATABASE_ID_BURAYA"
+
