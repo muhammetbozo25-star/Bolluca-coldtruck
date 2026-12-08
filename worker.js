@@ -14,6 +14,17 @@ export default {
       });
     }
 
+    // Ortam değişkenlerini güvenli kontrol
+    if (url.pathname === "/api/debug-env" && request.method === "GET") {
+      return json({
+        bindings: Object.keys(env),
+        termolog_type: typeof env.TERMOLOG_API_KEY,
+        termolog_key_exists: !!env.TERMOLOG_API_KEY,
+        database: !!env.DB,
+        assets: !!env.ASSETS
+      });
+    }
+
     // Termolog bağlantı testi
     if (url.pathname === "/api/termolog-test" && request.method === "GET") {
       if (!env.TERMOLOG_API_KEY) {
@@ -25,9 +36,6 @@ export default {
 
       try {
         const apiUrl = new URL("https://app.termolog.net/api/v1/");
-
-        // Anahtarı URL parametresi olarak gönderiyoruz.
-        // Termolog'un kabul ettiği yöntem henüz doğrulanmadı.
         apiUrl.searchParams.set("key", env.TERMOLOG_API_KEY);
 
         const response = await fetch(apiUrl.toString(), {
@@ -43,7 +51,7 @@ export default {
           ok: response.ok,
           http_status: response.status,
           response: safeResponse(body)
-        }, 200);
+        });
 
       } catch (error) {
         return json({
@@ -137,7 +145,6 @@ export default {
   }
 };
 
-// JSON yanıtı
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -149,7 +156,6 @@ function json(data, status = 200) {
   });
 }
 
-// API yanıtını güvenli biçimde göster
 function safeResponse(body) {
   try {
     return JSON.parse(body);
