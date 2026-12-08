@@ -1,11 +1,116 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Call Track</title>
+<meta name="theme-color" content="#101b2b">
+<title>Bolluca Coldtruck</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1421;color:#f4f7fb;font-family:Arial,sans-serif;padding:22px}
+main{max-width:520px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px}
+.brand{font-size:17px;font-weight:bold}
+.brand small{display:block;color:#9aacc1;font-size:10px;margin-top:5px}
+.status{font-size:11px;color:#49d49a}
+h1{font-size:25px;margin-bottom:8px}
+.sub{color:#9aacc1;font-size:13px;margin-bottom:22px}
+.hero{background:linear-gradient(145deg,#1b3047,#142235);border:1px solid #30465f;border-radius:24px;padding:25px}
+.label{font-size:12px;color:#b4c5d8}
+.temp{font-size:100px;font-weight:bold;letter-spacing:-6px;margin:20px 0}
+.temp span{font-size:25px;letter-spacing:0}
+.desc{font-size:13px;color:#9aacc1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{background:#142235;border:1px solid #293d53;border-radius:16px;padding:17px}
+.tile small{display:block;color:#9aacc1;margin-bottom:10px}
+.tile strong{font-size:19px}
+button{width:100%;padding:16px;border:0;border-radius:13px;background:#49d49a;color:#082319;font-size:15px;font-weight:bold;margin-top:20px}
+.notice{font-size:12px;color:#9aacc1;margin-top:17px;line-height:1.5}
+.error{color:#ff999d}
+</style>
 </head>
 <body>
-<h1>Call Track</h1>
+<main>
+<header>
+<div class="brand">❄ BOLLuca COLDTRUCK
+<small>SOĞUK ZİNCİR TAKİP SİSTEMİ</small>
+</div>
+<div class="status" id="connection">● Kontrol ediliyor</div>
+</header>
+
+<h1>Sıcaklık Takibi</h1>
+<div class="sub">Araç cihazı: D25-0868</div>
+
+<section class="hero">
+<div class="label">SOĞUTUCU İÇİ SICAKLIK</div>
+<div class="temp"><span id="fridge">--.-</span><span> °C</span></div>
+<div class="desc" id="description">Veri bekleniyor</div>
+</section>
+
+<section class="grid">
+<div class="tile">
+<small>🌡 Ortam sıcaklığı</small>
+<strong id="ambient">--.- °C</strong>
+</div>
+<div class="tile">
+<small>💧 Nem oranı</small>
+<strong id="humidity">-- %</strong>
+</div>
+<div class="tile">
+<small>◷ Son kayıt</small>
+<strong id="last">—</strong>
+</div>
+<div class="tile">
+<small>⌁ Cihaz</small>
+<strong id="device">D25-0868</strong>
+</div>
+</section>
+
+<button onclick="refreshData()">↻ ŞİMDİ YENİLE</button>
+<div class="notice" id="notice">Sunucuya bağlanılıyor...</div>
+</main>
+
+<script>
+async function refreshData(){
+ const notice=document.getElementById("notice");
+ try{
+  const response=await fetch("/api/latest",{cache:"no-store"});
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error==="no_readings_yet"?
+   "Henüz cihazdan sıcaklık kaydı gelmedi.":
+   "Sunucudan veri alınamadı.");
+  }
+
+  document.getElementById("fridge").textContent=
+   Number(data.fridge_c).toFixed(1);
+
+  document.getElementById("ambient").textContent=
+   data.ambient_c==null?"—":Number(data.ambient_c).toFixed(1)+" °C";
+
+  document.getElementById("humidity").textContent=
+   data.humidity_pct==null?"—":Number(data.humidity_pct).toFixed(0)+" %";
+
+  document.getElementById("last").textContent=
+   data.recorded_at?new Date(data.recorded_at).toLocaleTimeString("tr-TR"):"—";
+
+  document.getElementById("connection").textContent="● Sunucu bağlı";
+  document.getElementById("description").textContent="Son kayıt başarıyla alındı.";
+  notice.className="notice";
+  notice.textContent="Veriler güncel.";
+
+ }catch(error){
+  document.getElementById("connection").textContent="● Veri bekleniyor";
+  document.getElementById("description").textContent="Sıcaklık verisi alınamadı.";
+  notice.className="notice error";
+  notice.textContent=error.message;
+ }
+}
+
+refreshData();
+setInterval(refreshData,30000);
+</script>
 </body>
 </html>
