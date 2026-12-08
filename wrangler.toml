@@ -1,4 +1,4 @@
-name = "bolluca-coldtrack"
+name = "bolluca-coldtruck"
 main = "worker.js"
 compatibility_date = "2026-12-08"
 
